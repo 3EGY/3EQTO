@@ -37,6 +37,29 @@ enum QTOQualityMath {
         return value.isFinite ? value : 0
     }
 
+    /// Typical room height: wall heights weighted by wall width, so a short
+    /// partition does not dominate. Invalid walls are ignored; nil if none remain.
+    static func roomHeight(walls: [(width: Float, height: Float)]) -> Float? {
+        var weighted = 0.0
+        var totalWidth = 0.0
+        for wall in walls where wall.width.isFinite && wall.height.isFinite
+            && wall.width > 0 && wall.height > 0 {
+            weighted += Double(wall.width) * Double(wall.height)
+            totalWidth += Double(wall.width)
+        }
+        guard totalWidth > 0 else { return nil }
+        let value = Float(weighted / totalWidth)
+        return value.isFinite && value > 0 ? value : nil
+    }
+
+    /// Gross interior volume = floor area x room height. Openings are voids in
+    /// walls, not in the air volume, so they are not deducted here (they are
+    /// still deducted from wall areas). Returns 0 when either input is unusable.
+    static func roomVolume(floorArea: Float, height: Float?) -> Float {
+        guard let height else { return 0 }
+        return positiveProduct(floorArea, height)
+    }
+
     /// RoomPlan polygonCorners are in the surface's local XY plane, in metres.
     /// Reject malformed/non-planar/self-intersecting data, retaining a labelled
     /// rectangular fallback for legacy scans rather than inventing a footprint.
