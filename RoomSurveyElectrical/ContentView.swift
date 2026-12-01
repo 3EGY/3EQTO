@@ -1482,6 +1482,10 @@ private struct ProjectTakeoffView: View {
                     value: total.ceilingArea,
                     image: "square.dashed"
                 )
+                LabeledContent(
+                    "حجم الغرف",
+                    value: formattedVolume(total.roomVolume)
+                )
                 takeoffAreaRow(
                     "الحوائط قبل الخصم",
                     value: total.grossWallArea,
@@ -1744,6 +1748,15 @@ struct ScanTakeoffDetailView: View {
             Section("ملخص الغرفة") {
                 areaRow("الأرضيات", value: summary.floorArea)
                 areaRow("الأسقف", value: summary.ceilingArea)
+                LabeledContent(
+                    "حجم الغرفة",
+                    value: summary.roomHeight == nil
+                        ? "غير متاح"
+                        : formattedVolume(summary.roomVolume)
+                )
+                if let height = summary.roomHeight {
+                    LabeledContent("الارتفاع المعتمد", value: formattedLength(height))
+                }
                 areaRow("الحوائط قبل الخصم", value: summary.grossWallArea)
                 areaRow(
                     "الفتحات المخصومة",
@@ -1970,6 +1983,10 @@ struct ScanTakeoffDetailView: View {
 
 private func formattedArea(_ squareMeters: Float) -> String {
     String(format: "%.2f م²", squareMeters)
+}
+
+private func formattedVolume(_ cubicMeters: Float) -> String {
+    String(format: "%.2f م³", cubicMeters)
 }
 
 private func formattedLength(_ meters: Float) -> String {
