@@ -1241,7 +1241,15 @@ struct RoomTakeoffSummary: Identifiable, Equatable {
     var rectangularFloorEstimateCount: Int { floors.filter { !$0.usesPolygon }.count }
     var polygonFloorCount: Int { floors.filter(\.usesPolygon).count }
     var floorArea: Float { floors.reduce(0) { $0 + $1.area } }
+    /// RoomPlan exposes no ceiling surface, so this is the flat-ceiling
+    /// projection: it equals the floor area (polygon when available).
     var ceilingArea: Float { floorArea }
+    var roomHeight: Float? {
+        QTOQualityMath.roomHeight(walls: walls.map { (width: $0.width, height: $0.height) })
+    }
+    var roomVolume: Float {
+        QTOQualityMath.roomVolume(floorArea: floorArea, height: roomHeight)
+    }
     var grossWallArea: Float { walls.reduce(0) { $0 + $1.grossArea } }
     var deductedOpeningArea: Float {
         walls.reduce(0) { $0 + $1.deductedOpeningArea }
@@ -1271,6 +1279,7 @@ struct ProjectTakeoffSummary: Equatable {
 
     var floorArea: Float { rooms.reduce(0) { $0 + $1.floorArea } }
     var ceilingArea: Float { rooms.reduce(0) { $0 + $1.ceilingArea } }
+    var roomVolume: Float { rooms.reduce(0) { $0 + $1.roomVolume } }
     var grossWallArea: Float { rooms.reduce(0) { $0 + $1.grossWallArea } }
     var deductedOpeningArea: Float {
         rooms.reduce(0) { $0 + $1.deductedOpeningArea }
