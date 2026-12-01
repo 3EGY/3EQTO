@@ -50,7 +50,7 @@ struct QTOQuantityQualityView: View {
                 Label("\(summary.unassignedOpeningCount) فتحة غير مرتبطة لم تُخصم من الحوائط.", systemImage: "link.badge.plus")
                     .foregroundStyle(.orange)
             }
-            Label("الأسقف تقدير من مساحة الأرضيات، والحوائط من الطول × الارتفاع. راجع المقاسات ميدانيًا قبل التنفيذ.",
+            Label("الأسقف مسقط أفقي بافتراض سقف مسطح (RoomPlan لا يلتقط سطح السقف)، والحجم = مساحة الأرضية × متوسط ارتفاع الحوائط، والحوائط من الطول × الارتفاع. راجع المقاسات ميدانيًا قبل التنفيذ.",
                   systemImage: "info.circle")
                 .foregroundStyle(.secondary)
         }
