@@ -730,7 +730,7 @@ private struct TakeoffXLSXBuilder {
         var rows: [[XLSXCell]] = [
             [.text("ملاحظات جودة الحصر", style: 1)],
             ["المسح", "الملاحظة"].map { .text($0, style: 2) },
-            [.text("عام"), .text("الأسقف تقدير من الأرضيات؛ الحوائط والفتحات مستطيلات. راجع المقاسات ميدانيًا قبل التنفيذ.")]
+            [.text("عام"), .text("الأسقف مسقط أفقي بافتراض سقف مسطح؛ الحجم = مساحة الأرضية × متوسط ارتفاع الحوائط؛ الحوائط والفتحات مستطيلات. راجع المقاسات ميدانيًا قبل التنفيذ.")]
         ]
         for room in rooms {
             let summary = room.summary
@@ -1512,12 +1512,13 @@ private enum TakeoffPDFRenderer {
             let total = ProjectTakeoffSummary(
                 rooms: rooms.map(\.summary)
             )
-            state.drawSmallNote("الأسقف تقدير من الأرضيات؛ الحوائط والفتحات مستطيلات. راجع المقاسات ميدانيًا قبل التنفيذ.")
+            state.drawSmallNote("الأسقف مسقط أفقي بافتراض سقف مسطح؛ الحجم = مساحة الأرضية × متوسط ارتفاع الحوائط؛ الحوائط والفتحات مستطيلات. راجع المقاسات ميدانيًا قبل التنفيذ.")
             state.drawSectionTitle("ملخص المشروع")
             let summaryRows: [(String, String)] = [
                 ("عدد المسحات", "\(rooms.count)"),
                 ("إجمالي الأرضيات", metric(total.floorArea)),
                 ("إجمالي الأسقف", metric(total.ceilingArea)),
+                ("إجمالي حجم الغرف", String(format: "%.2f م³", total.roomVolume)),
                 ("إجمالي الحوائط", metric(total.grossWallArea)),
                 ("خصم الفتحات", metric(total.deductedOpeningArea)),
                 ("صافي الحوائط", metric(total.netWallArea)),
@@ -1555,6 +1556,7 @@ private enum TakeoffPDFRenderer {
                 let roomRows: [(String, String)] = [
                     ("مساحة الأرضيات", metric(room.summary.floorArea)),
                     ("مساحة الأسقف", metric(room.summary.ceilingArea)),
+                    ("حجم الغرفة", room.summary.roomHeight == nil ? "غير متاح" : String(format: "%.2f م³", room.summary.roomVolume)),
                     ("الحوائط الإجمالية", metric(room.summary.grossWallArea)),
                     ("خصم الفتحات", metric(room.summary.deductedOpeningArea)),
                     ("صافي الحوائط", metric(room.summary.netWallArea)),
