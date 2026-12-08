@@ -1,0 +1,4 @@
+Swift 6.2.1, -swift-version 5
+Engineering placement: 13 checks passed
+Patch mechanics: checked and applied on fetched source fragments.
+Full clone and iOS build: not performed.
